@@ -1,5 +1,5 @@
 import uuid
-from flask import Flask, request
+from flask import Flask, request, render_template
 from marshmallow.exceptions import ValidationError
 from flask_cors import CORS
 
@@ -14,7 +14,9 @@ from app.utils.exception_handler import handle_error
 
 def create_app(test_config=None):
     """Factory function to create and configure the Flask application"""
-    app = Flask(__name__)  # Create Flask app instance
+    app = Flask(
+        __name__, template_folder="templates", static_folder="static"
+    )  # Create Flask app instance
 
     if test_config:
         app.config.from_object(test_config)

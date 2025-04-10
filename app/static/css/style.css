@@ -1,0 +1,33 @@
+/* Main Styles */
+body {
+    background-color: #f5f5f5;
+    min-height: 100vh;
+}
+
+.navbar {
+    margin-bottom: 2rem;
+}
+
+/* Auth Forms */
+.card {
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    border: none;
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+/* Dashboard */
+.profile-avatar {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.wallet-card {
+    transition: transform 0.2s;
+}
+
+.wallet-card:hover {
+    transform: translateY(-5px);
+}
