@@ -14,7 +14,7 @@ from app.utils.exception_handler import handle_error
 
 def create_app(test_config=None):
     """Factory function to create and configure the Flask application"""
-    app = Flask(__name__)  # Create Flask app instance
+    app = Flask(__name__, template_folder="templetesS", static_folder="static")
 
     if test_config:
         app.config.from_object(test_config)

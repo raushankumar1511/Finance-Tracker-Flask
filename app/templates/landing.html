@@ -1,0 +1,158 @@
+{% extends "base_auth.html" %} {% block title %}Login - Expense Tracker{%
+endblock %} {% block content %}
+<div class="text-center mb-5">
+  <h1 class="display-4 fw-bold">Welcome Back</h1>
+  <p class="lead text-muted">Log in to manage your finances.</p>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card p-4">
+      <h3 class="text-center mb-4">Login</h3>
+      <form id="loginForm" novalidate>
+        <div class="mb-3">
+          <label for="username" class="form-label">Username or Email</label>
+          <input
+            type="text"
+            class="form-control"
+            id="username"
+            name="username"
+            required
+          />
+          <div class="invalid-feedback">
+            Username must be at least 5 characters, letters and digits only.
+          </div>
+        </div>
+        <div class="mb-3 position-relative">
+          <label for="password" class="form-label">Password</label>
+          <input
+            type="password"
+            class="form-control"
+            id="password"
+            name="password"
+            required
+          />
+          <span
+            class="position-absolute end-0 top-50 translate-middle-y pe-3"
+            style="cursor: pointer"
+            onclick="togglePassword('password')"
+          >
+            <i class="bi bi-eye-slash" id="togglePasswordIcon"></i>
+          </span>
+          <div class="invalid-feedback">
+            Password must be 8+ characters, with a letter, digit, and special
+            character.
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Login</button>
+        <div class="text-center mt-3">
+          <a
+            href="{{ url_for('frontend.reset_password_request') }}"
+            class="text-muted"
+            >Forgot Password?</a
+          >
+          <p class="mt-2">
+            New here?
+            <a href="{{ url_for('frontend.register') }}" class="text-primary"
+              >Register</a
+            >
+          </p>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function decodeJWT(token) {
+    const base64Url = token.split(".")[1];
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split("")
+        .map((c) => {
+          return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
+        })
+        .join("")
+    );
+    return JSON.parse(jsonPayload);
+  }
+
+  function validateUsername(username) {
+    return /^[a-zA-Z0-9]{5,}$/.test(username);
+  }
+
+  function validatePassword(password) {
+    const minLength = 8;
+    const specialCharPattern = /[!@#$%^&*(),.?":{}|<>]/;
+    const digitPattern = /\d/;
+    const letterPattern = /[a-zA-Z]/;
+    return (
+      password === password.trim() &&
+      password.length >= minLength &&
+      letterPattern.test(password) &&
+      digitPattern.test(password) &&
+      specialCharPattern.test(password)
+    );
+  }
+
+  function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const icon = document.getElementById("togglePasswordIcon");
+    if (input.type === "password") {
+      input.type = "text";
+      icon.classList.remove("bi-eye-slash");
+      icon.classList.add("bi-eye");
+    } else {
+      input.type = "password";
+      icon.classList.remove("bi-eye");
+      icon.classList.add("bi-eye-slash");
+    }
+  }
+
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const username = form.username.value;
+    const password = form.password.value;
+
+    form
+      .querySelectorAll(".form-control")
+      .forEach((input) => input.classList.remove("is-invalid", "is-valid"));
+    let isValid = true;
+
+    if (!validateUsername(username)) {
+      form.username.classList.add("is-invalid");
+      isValid = false;
+    } else {
+      form.username.classList.add("is-valid");
+    }
+
+    if (!validatePassword(password)) {
+      form.password.classList.add("is-invalid");
+      isValid = false;
+    } else {
+      form.password.classList.add("is-valid");
+    }
+
+    if (!isValid) return;
+
+    const formData = new FormData(form);
+    const response = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Object.fromEntries(formData)),
+    });
+    const result = await response.json();
+    if (response.ok) {
+      localStorage.setItem("access_token", result.access_token);
+      localStorage.setItem("refresh_token", result.refresh_token);
+      const decodedToken = decodeJWT(result.access_token);
+      localStorage.setItem("user_id", decodedToken.sub);
+      window.location.href = "/dashboard"; // Redirect to Dashboard
+    } else {
+      alert(result.error || "Login failed");
+    }
+  });
+</script>
+{% endblock %}

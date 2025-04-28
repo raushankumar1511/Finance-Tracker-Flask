@@ -1,0 +1,87 @@
+{% extends "base.html" %} {% block title %}Wallets - Expense Tracker{% endblock
+%} {% block content %}
+<h1 class="mb-4">Wallets</h1>
+
+<!-- Wallets List -->
+<div class="mb-5">
+  <h3>Your Wallets</h3>
+  <div class="card">
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0">
+        <thead class="bg-light">
+          <tr>
+            <th>Name</th>
+            <th>Balance</th>
+          </tr>
+        </thead>
+        <tbody id="walletList"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Add Wallet Form -->
+<div>
+  <h3>Add New Wallet</h3>
+  <form id="addWalletForm" class="card p-3">
+    <div class="mb-3">
+      <label for="walletName" class="form-label">Wallet Name</label>
+      <input
+        type="text"
+        class="form-control"
+        id="walletName"
+        name="name"
+        required
+      />
+    </div>
+    <button type="submit" class="btn btn-primary">Add Wallet</button>
+  </form>
+</div>
+
+<script>
+  async function fetchData(endpoint, method = "GET", body = null) {
+    const token = localStorage.getItem("access_token");
+    const userId = localStorage.getItem("user_id");
+    const options = {
+      method,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    };
+    if (body) options.body = JSON.stringify({ ...body, user_id: userId });
+    const response = await fetch(`/api${endpoint}`, options);
+    if (!response.ok) throw new Error("Fetch failed");
+    return await response.json();
+  }
+
+  async function loadWallets() {
+    const data = await fetchData("/wallets");
+    document.getElementById("walletList").innerHTML = data.data
+      .map(
+        (wallet) => `
+            <tr>
+                <td>${wallet.name}</td>
+                <td class="${
+                  wallet.balance >= 0 ? "text-success" : "text-danger"
+                }">$${parseFloat(wallet.balance).toFixed(2)}</td>
+            </tr>
+        `
+      )
+      .join("");
+  }
+
+  document
+    .getElementById("addWalletForm")
+    .addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const name = formData.get("name");
+      await fetchData("/wallets", "POST", { name });
+      loadWallets();
+      e.target.reset();
+    });
+
+  document.addEventListener("DOMContentLoaded", loadWallets);
+</script>
+{% endblock %}

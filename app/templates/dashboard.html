@@ -1,0 +1,123 @@
+{% extends "base.html" %} {% block title %}Dashboard - Expense Tracker{%
+endblock %} {% block content %}
+<h1 class="mb-4">Dashboard</h1>
+
+<!-- Wallet Summary -->
+<div class="mb-5">
+  <h3>Your Wallets</h3>
+  <div id="walletList" class="row"></div>
+</div>
+
+<!-- Latest Transactions -->
+<div class="mb-5">
+  <h3>Latest Transactions</h3>
+  <div class="card">
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0">
+        <thead class="bg-light">
+          <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Wallet</th>
+          </tr>
+        </thead>
+        <tbody id="transactionList"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Latest Inter-Wallet Transactions -->
+<div class="mb-5">
+  <h3>Latest Inter-Wallet Transactions</h3>
+  <div class="card">
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0">
+        <thead class="bg-light">
+          <tr>
+            <th>Date</th>
+            <th>From Wallet</th>
+            <th>To Wallet</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody id="interWalletTransactionList"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  async function fetchData(endpoint) {
+    const token = localStorage.getItem("access_token");
+    const response = await fetch(`/api${endpoint}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) throw new Error("Fetch failed");
+    return await response.json();
+  }
+
+  async function loadWallets() {
+    const data = await fetchData("/wallets");
+    document.getElementById("walletList").innerHTML = data.data
+      .map(
+        (wallet) => `
+            <div class="col-md-4 mb-3">
+                <div class="card p-3">
+                    <h5>${wallet.name}</h5>
+                    <p class="fs-4 fw-bold ${
+                      wallet.balance >= 0 ? "text-success" : "text-danger"
+                    }">
+                        $${parseFloat(wallet.balance).toFixed(2)}
+                    </p>
+                </div>
+            </div>
+        `
+      )
+      .join("");
+  }
+
+  async function loadTransactions() {
+    const data = await fetchData("/transactions?per_page=5");
+    document.getElementById("transactionList").innerHTML = data.data
+      .map(
+        (tx) => `
+            <tr>
+                <td>${new Date(tx.transaction_at).toLocaleDateString()}</td>
+                <td>${tx.type}</td>
+                <td>${tx.category.name}</td>
+                <td class="${
+                  tx.type === "CREDIT" ? "text-success" : "text-danger"
+                }">$${parseFloat(tx.amount).toFixed(2)}</td>
+                <td>${tx.wallet.name}</td>
+            </tr>
+        `
+      )
+      .join("");
+  }
+
+  async function loadInterWalletTransactions() {
+    const data = await fetchData("/interwallet-transactions?per_page=5");
+    document.getElementById("interWalletTransactionList").innerHTML = data.data
+      .map(
+        (tx) => `
+            <tr>
+                <td>${new Date(tx.transaction_at).toLocaleDateString()}</td>
+                <td>${tx.from_wallet.name}</td>
+                <td>${tx.to_wallet.name}</td>
+                <td>$${parseFloat(tx.amount).toFixed(2)}</td>
+            </tr>
+        `
+      )
+      .join("");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    loadWallets();
+    loadTransactions();
+    loadInterWalletTransactions();
+  });
+</script>
+{% endblock %}

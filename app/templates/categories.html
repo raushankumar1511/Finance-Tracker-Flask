@@ -1,0 +1,83 @@
+{% extends "base.html" %} {% block title %}Categories - Expense Tracker{%
+endblock %} {% block content %}
+<h1 class="mb-4">Categories</h1>
+
+<!-- Categories List -->
+<div class="mb-5">
+  <h3>Your Categories</h3>
+  <div class="card">
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0">
+        <thead class="bg-light">
+          <tr>
+            <th>Name</th>
+          </tr>
+        </thead>
+        <tbody id="categoryList"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Add Category Form -->
+<div>
+  <h3>Add New Category</h3>
+  <form id="addCategoryForm" class="card p-3">
+    <div class="mb-3">
+      <label for="categoryName" class="form-label">Category Name</label>
+      <input
+        type="text"
+        class="form-control"
+        id="categoryName"
+        name="name"
+        required
+      />
+    </div>
+    <button type="submit" class="btn btn-primary">Add Category</button>
+  </form>
+</div>
+
+<script>
+  async function fetchData(endpoint, method = "GET", body = null) {
+    const token = localStorage.getItem("access_token");
+    const userId = localStorage.getItem("user_id");
+    const options = {
+      method,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    };
+    if (body) options.body = JSON.stringify({ ...body, user_id: userId });
+    const response = await fetch(`/api${endpoint}`, options);
+    if (!response.ok) throw new Error("Fetch failed");
+    return await response.json();
+  }
+
+  async function loadCategories() {
+    const data = await fetchData("/categories");
+    document.getElementById("categoryList").innerHTML = data.data
+      .map(
+        (category) => `
+            <tr>
+                <td>${category.name}</td>
+            </tr>
+        `
+      )
+      .join("");
+  }
+
+  document
+    .getElementById("addCategoryForm")
+    .addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const name = formData.get("name");
+      await fetchData("/categories", "POST", { name });
+      loadCategories();
+      e.target.reset();
+    });
+
+  document.addEventListener("DOMContentLoaded", loadCategories);
+</script>
+{% endblock %}

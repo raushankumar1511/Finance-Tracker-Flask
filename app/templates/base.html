@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Expense Tracker{% endblock %}</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/custom.css') }}"
+    />
+  </head>
+  <body>
+    <!-- Top Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+      <div class="container-fluid">
+        <a
+          class="navbar-brand fw-bold"
+          href="{{ url_for('frontend.dashboard') }}"
+          >Expense Tracker</a
+        >
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="#about-us">About Us</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{{ url_for('frontend.logout') }}"
+                id="logoutLink"
+                >Logout</a
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="d-flex">
+      <div class="sidebar bg-dark text-white p-3" id="sidebar">
+        <ul class="nav flex-column">
+          <li class="nav-item">
+            <a
+              class="nav-link text-white"
+              href="{{ url_for('frontend.dashboard') }}"
+              ><i class="bi bi-house"></i> Dashboard</a
+            >
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link text-white"
+              href="{{ url_for('frontend.wallets') }}"
+              ><i class="bi bi-wallet"></i> Wallets</a
+            >
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link text-white"
+              href="{{ url_for('frontend.categories') }}"
+              ><i class="bi bi-tags"></i> Categories</a
+            >
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link text-white"
+              href="{{ url_for('frontend.transactions') }}"
+              ><i class="bi bi-receipt"></i> Transactions</a
+            >
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link text-white"
+              href="{{ url_for('frontend.budgets') }}"
+              ><i class="bi bi-piggy-bank"></i> Budgets</a
+            >
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link text-white"
+              href="{{ url_for('frontend.recurring_transactions') }}"
+              ><i class="bi bi-arrow-repeat"></i> Recurring Transactions</a
+            >
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link text-white"
+              href="{{ url_for('frontend.reports') }}"
+              ><i class="bi bi-bar-chart"></i> Reports</a
+            >
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link text-white"
+              href="{{ url_for('frontend.profile') }}"
+              ><i class="bi bi-person"></i> Profile</a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <!-- Main Content -->
+      <div class="content flex-grow-1 p-4" style="margin-top: 56px">
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer text-white text-center py-3 bg-dark mt-auto">
+      <p>© 2025 Expense Tracker. All rights reserved.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/custom.js') }}"></script>
+    <script>
+      // Logout handler
+      document.getElementById('logoutLink')?.addEventListener('click', async function(e) {
+          e.preventDefault();
+          const token = localStorage.getItem('access_token');
+          try {
+              await fetch('/api/auth/logout', {
+                  method: 'POST',
+                  headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+              });
+          } catch (error) {
+              console.error('Logout API error:', error);
+          }
+          localStorage.clear();
+          window.location.href = '{{ url_for('frontend.logout') }}';
+      });
+
+      // Redirect if not authenticated for protected pages
+      const protectedPaths = ['/dashboard', '/wallets', '/categories', '/transactions', '/budgets', '/recurring-transactions', '/reports', '/profile'];
+      if (!localStorage.getItem('access_token') && protectedPaths.some(path => window.location.pathname.startsWith(path))) {
+          window.location.href = '/';
+      }
+    </script>
+  </body>
+</html>

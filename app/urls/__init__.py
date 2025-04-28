@@ -10,6 +10,8 @@ from app.urls.budget import budget_bp
 from app.urls.recurring_transaction import recurring_transaction_bp
 from app.resources.health_check import health_bp
 
+from app.urls.frontend.auth import frontend_bp
+
 
 def register_blueprints(app):
     """Registers all Flask Blueprints (URL routing)"""
@@ -28,3 +30,5 @@ def register_blueprints(app):
     app.register_blueprint(budget_bp, url_prefix="/api/budgets")
     app.register_blueprint(report_bp, url_prefix="/api")
     app.register_blueprint(health_bp, url_prefix="/api")
+
+    app.register_blueprint(frontend_bp)
